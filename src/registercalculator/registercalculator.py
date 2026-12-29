@@ -298,6 +298,28 @@ class RegisterCalculator:
         gui_field = FieldGui(self.bottomframe, self.register, start_bit, end_bit, name)
         gui_field.grid(next_row)
         self.fields.append(gui_field)
+        ttk.Button(
+            self.bottomframe,
+            text="Remove",
+            command=lambda: self._remove_field(gui_field),
+        ).grid(row=next_row, column=7, padx=3, pady=1)
+
+    def _remove_field(self, field: FieldGui):
+        if len(self.fields) == 1:
+            self._reset_fields()
+            return
+
+        row = self.fields.index(field) + 1  # Row 0 contains the headers.
+        field.unregister()
+        self.fields.remove(field)
+        for widget in self.bottomframe.grid_slaves(row=row):
+            widget.destroy()
+
+        # Keep the remaining entries and make room for the next added field.
+        for widget in self.bottomframe.grid_slaves():
+            current_row = widget.grid_info()["row"]
+            if current_row > row:
+                widget.grid_configure(row=current_row - 1)
 
     def _mouse_motion(self, _):
         self.bin_entry.notify_observers()
